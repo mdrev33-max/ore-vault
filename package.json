@@ -1,0 +1,14 @@
+{
+  "name": "ore-vault",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs",
+    "test": "node --test test/*.test.ts",
+    "simulate": "node simulate.ts"
+  },
+  "dependencies": { "pixi.js": "8.6.6" },
+  "devDependencies": { "esbuild": "0.25.12", "typescript": "5.9.3" }
+}

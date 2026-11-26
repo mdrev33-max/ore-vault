@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1420">
+<title>Ore Vault · Cluster Pays</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b1420;
+  --panel: #152330;
+  --edge: #455666;
+  --muted: #bdcbd3;
+  --ink: #f4f0df;
+  --amber: #ffd08a;
+  --mint: #99dac2;
+  --mono: ui-monospace, Consolas, monospace;
+  --vault-image: url('__VAULT_IMAGE__');
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  font: 15px/1.4 system-ui, sans-serif;
+  color: var(--ink);
+  isolation: isolate;
+  background: var(--bg);
+}
+.vault-backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.vault-backdrop::before, .vault-backdrop::after { content: ""; position: absolute; }
+.vault-backdrop::before {
+  inset: -16px;
+  background: var(--vault-image) center / cover no-repeat;
+  filter: blur(15px) brightness(.4);
+}
+.vault-door {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(90vw, 90dvh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent),
+    linear-gradient(to bottom, transparent, black 6%, black 94%, transparent);
+  mask-composite: intersect;
+}
+.vault-door::before, .vault-door::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #060d1752, #060d1714 46%, #060d1773),
+    var(--vault-image) center / 100% no-repeat;
+}
+.vault-door::before { clip-path: inset(0 50% 0 0); }
+.vault-door::after { clip-path: inset(0 0 0 50%); }
+.vault-room {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    linear-gradient(90deg, #04070c80, transparent 30%, transparent 70%, #04070c80),
+    radial-gradient(ellipse at 50% 32%, #1c3343 0%, #111e2b 52%, #080c13 86%);
+}
+.vault-room::before, .vault-room::after { content: ""; position: absolute; }
+.vault-room::before {
+  inset: 5% max(5%, calc((100% - 760px) / 2)) 6%;
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, calc(100% - 18px) 9px, 100% 9px,
+    100% calc(100% - 9px), calc(100% - 18px) calc(100% - 9px), calc(100% - 18px) 100%,
+    18px 100%, 18px calc(100% - 9px), 0 calc(100% - 9px), 0 9px, 18px 9px);
+  background:
+    linear-gradient(90deg, #344957 0 8px, #141e28 8px 16px, transparent 16px calc(100% - 16px),
+      #141e28 calc(100% - 16px) calc(100% - 8px), #344957 calc(100% - 8px)),
+    repeating-linear-gradient(90deg, transparent 0 57px, #080d1666 57px 60px),
+    repeating-linear-gradient(0deg, #070c14 0 7px, #39505d 7px 11px, #101b27 11px 55px);
+  box-shadow: inset 0 8px #43535e, inset 0 -10px #070a0f;
+}
+.vault-room::after {
+  top: 7%;
+  left: 50%;
+  width: min(27vw, 180px);
+  height: 8px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(90deg, #d3e7d8 0 9px, #9ab8b3 9px 12px);
+  box-shadow: 0 0 34px 8px #a7d6c15c, 0 4px 0 3px #25363d;
+}
+.vault-backdrop::after { inset: 0; opacity: 0; background: #ffc883; }
+.vault-open .vault-room { opacity: 1; transition: opacity 350ms ease-out 60ms; }
+.vault-open .vault-door::before, .vault-open .vault-door::after {
+  transition: transform 560ms cubic-bezier(.35, .05, .3, 1) 85ms;
+}
+.vault-open .vault-door::before { transform: translateX(-92%); }
+.vault-open .vault-door::after { transform: translateX(92%); }
+.vault-open .vault-backdrop::after { animation: vault-flash 260ms ease-out; }
+.vault-open .shell { animation: vault-impact 210ms ease-out; }
+@media (prefers-reduced-motion: no-preference) {
+  body[data-quick-spin].vault-open .vault-room { transition-duration: 205ms; transition-delay: 35ms; }
+  body[data-quick-spin].vault-open .vault-door::before, body[data-quick-spin].vault-open .vault-door::after {
+    transition-duration: 280ms;
+    transition-delay: 45ms;
+  }
+  body[data-quick-spin].vault-open .vault-backdrop::after { animation-duration: 160ms; }
+  body[data-quick-spin].vault-open .shell { animation-duration: 120ms; }
+}
+@keyframes vault-flash {
+  from { opacity: .32; }
+  to { opacity: 0; }
+}
+@keyframes vault-impact {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-3px); }
+  50% { transform: translateX(2px); }
+  76% { transform: translateX(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vault-open .vault-room, .vault-open .vault-door::before, .vault-open .vault-door::after {
+    transition: none;
+  }
+  .vault-open .vault-backdrop::after, .vault-open .shell { animation: none; }
+}
+h1, h2, p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+button:disabled { opacity: .56; cursor: default; }
+.app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(6px, 2dvh, 16px);
+  width: min(860px, 100%);
+  height: min(100%, calc(60vw + 281px), 770px);
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+header, .actions, .scorehead, .status-row, .dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.brand { display: flex; align-items: center; gap: 9px; }
+.brand i {
+  flex: none;
+  width: 21px;
+  height: 20px;
+  background: linear-gradient(140deg, #ffe5a4 0 32%, #ce9852 33% 65%, #895c36 66%);
+  clip-path: polygon(18% 17%, 70% 0, 100% 39%, 79% 82%, 24% 100%, 0 61%);
+}
+h1 { font-size: clamp(24px, 3vw, 36px); line-height: 1; letter-spacing: -.06em; text-shadow: 0 2px 9px #02060d; }
+h2 { font-size: 20px; letter-spacing: -.035em; }
+.actions { gap: 6px; }
+.secondary, .choice {
+  min-height: 40px;
+  padding: 6px 11px;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  background: #172635;
+  color: var(--ink);
+  font-size: 13px;
+}
+.secondary:hover:enabled, .choice:hover:enabled { background: #24394a; border-color: #647e90; }
+.panel, dialog { border: 1px solid var(--edge); border-radius: 13px; }
+.panel {
+  background: linear-gradient(145deg, #0e1926d6, #101c28a8);
+  box-shadow: 0 12px 30px #02060c69, inset 0 1px #c0dcf219;
+}
+.game {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  container-type: size;
+}
+.tiny, th {
+  font: 650 11px/1.35 var(--mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.shell {
+  width: min(100cqw, calc(100cqh * 5 / 3 - 8px));
+  max-width: 700px;
+  padding: 3px;
+  border: 1px solid #606166;
+  border-radius: 9px;
+  background: #000;
+  box-shadow: 0 10px 24px #0008;
+}
+#tray {
+  position: relative;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(5, 1fr);
+  aspect-ratio: 5 / 3;
+  isolation: isolate;
+  border-radius: 5px;
+  background: #000;
+}
+#tray i { position: relative; border-radius: 4px; }
+#tray i[data-paid] {
+  --highlight: #ffd08a;
+  box-shadow: inset 0 0 0 1px var(--highlight);
+}
+#tray i[data-paid="silver"] { --highlight: #c4cccf; }
+#tray i[data-paid="diamond"] { --highlight: #78e2e9; }
+#tray i[data-charge] { box-shadow: inset 0 0 0 1px #ff9e81, inset 0 0 20px #e9654133; }
+#tray i[data-collected] { box-shadow: inset 0 0 0 2px #ffd08a, inset 0 0 20px #fdbc3b33; }
+#tray[data-anticipating]:not([data-bonus-confirmed]) i[data-awaiting]:not([data-next]) {
+  background: #d9a6520a;
+}
+#tray[data-anticipating]:not([data-bonus-confirmed]) i[data-next]:nth-child(-n + 5)::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 300%;
+  box-sizing: border-box;
+  border: 1px solid #ffc36f;
+  border-radius: 5px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 36%, #f5b86925 49%, transparent 66%)
+    center / 100% 250% no-repeat;
+  box-shadow: inset 0 0 22px #eea75544, 0 0 10px #f9af5755;
+  animation: vault-anticipation-sweep .5s ease-out both;
+}
+#tray[data-anticipating]:not([data-bonus-confirmed]) i[data-charge] {
+  animation: vault-charge-pulse .8s ease-in-out infinite alternate;
+}
+@keyframes vault-anticipation-sweep {
+  from { background-position: center 100%; }
+  to { background-position: center 0%; }
+}
+@keyframes vault-charge-pulse {
+  from { box-shadow: inset 0 0 0 1px #ff9e81, inset 0 0 16px #e9654133; }
+  to { box-shadow: inset 0 0 0 2px #ffc48e, inset 0 0 25px #fbb35c55; }
+}
+#tray canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 5px; pointer-events: none; }
+#tray .charge-foreground {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: var(--charge-size);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+#tray:not([aria-busy="true"]) i[data-diamond]::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: min(29%, 38px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: #fff;
+  clip-path: polygon(
+    45% 0, 55% 0, 55% 25%, 65% 25%, 65% 35%, 75% 35%, 75% 45%, 100% 45%,
+    100% 55%, 75% 55%, 75% 65%, 65% 65%, 65% 75%, 55% 75%, 55% 100%, 45% 100%,
+    45% 75%, 35% 75%, 35% 65%, 25% 65%, 25% 55%, 0 55%, 0 45%, 25% 45%,
+    25% 35%, 35% 35%, 35% 25%, 45% 25%
+  );
+  opacity: 0;
+  animation: diamond-shine 3.2s ease-out var(--shine-delay) infinite;
+}
+@keyframes diamond-shine {
+  0% { opacity: 0; transform: translate(-125%, 4%) scale(.15); }
+  4% { opacity: .72; transform: translate(-95%, -16%) scale(.48); }
+  8% { opacity: 1; transform: translate(-53%, -48%) scale(1); }
+  12% { opacity: .72; transform: translate(-14%, -86%) scale(.53); }
+  16%, 100% { opacity: 0; transform: translate(18%, -119%) scale(.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tray:not([aria-busy="true"]) i[data-diamond]::after { content: none; animation: none; }
+  #tray[data-anticipating]:not([data-bonus-confirmed]) i[data-awaiting]:not([data-next]) { background: none; }
+  #tray[data-anticipating]:not([data-bonus-confirmed]) i[data-next]:nth-child(-n + 5)::before { content: none; animation: none; }
+  #tray[data-anticipating]:not([data-bonus-confirmed]) i[data-charge] { animation: none; }
+}
+.menu-symbol { display: inline-flex; align-items: center; gap: 6px; }
+.menu-symbol img { flex: none; width: 24px; height: 24px; image-rendering: pixelated; }
+.controls {
+  padding: clamp(7px, 2vh, 15px);
+  background: linear-gradient(145deg, #101b27ed, #111e2bd9);
+}
+.scorehead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr) minmax(0, 1fr) auto;
+}
+.scorehead strong {
+  display: block;
+  font-size: clamp(23px, 4.8vw, 39px);
+  line-height: 1.12;
+  letter-spacing: -.05em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#total { color: var(--mint); }
+#bet {
+  display: block;
+  width: min(100%, 90px);
+  min-height: 41px;
+  padding: 4px 6px;
+  border: 1px solid #526462;
+  border-radius: 6px;
+  background: #10191c;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+#bet:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+#play {
+  min-height: 47px;
+  min-width: clamp(96px, 20vw, 145px);
+  padding: 6px 12px;
+  border: 0;
+  border-bottom: 3px solid #a37744;
+  border-radius: 7px;
+  background: var(--amber);
+  color: #302418;
+  font-weight: 800;
+}
+#play:hover:enabled { background: #ffdda2; }
+.status-row { margin-top: 5px; min-height: 31px; }
+#status { color: var(--muted); font-size: 13px; }
+.status-actions { display: flex; flex: none; gap: 6px; }
+.status-actions button { min-height: 32px; padding: 3px 8px; }
+#sound[aria-pressed="false"] { color: var(--muted); }
+#quick[aria-pressed="true"] {
+  background: #352a1d;
+  border-color: #b68a52;
+  color: #ffe0ad;
+  box-shadow: inset 0 -1px #a37438;
+}
+#quick[aria-pressed="true"]:hover:enabled { background: #463520; }
+dialog {
+  width: min(calc(100% - 20px), 490px);
+  max-height: calc(100% - 20px);
+  padding: 16px;
+  background: var(--panel);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+dialog::backdrop { background: #070d10b8; }
+.dialog-head { margin-bottom: 10px; }
+dialog p { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+#scenario { color: var(--amber); font-size: 11px; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; text-align: left; }
+td, th { padding: 5px; border-bottom: 1px solid var(--edge); }
+td:last-child, th:last-child { text-align: right; }
+.choices { display: grid; gap: 7px; }
+.choice { text-align: left; }
+@media (max-width: 620px), (max-height: 440px) {
+  .status-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .status-actions { justify-content: flex-end; flex-wrap: wrap; gap: 4px; }
+  .status-actions button { padding-inline: 6px; }
+}
+@media (max-width: 390px) {
+  .tiny { font-size: 10px; }
+  .menu-symbol { gap: 4px; }
+  .menu-symbol img { width: 20px; height: 20px; }
+  .scorehead { gap: 5px; }
+  .scorehead strong { font-size: 21px; }
+  #bet { padding-inline: 3px; }
+  #play { min-width: 70px; max-width: 86px; padding-inline: 8px; }
+}
+@media (max-height: 440px) {
+  .app { gap: 5px; padding-block: 5px; }
+  .controls { display: flex; align-items: center; gap: 12px; padding: 5px 9px; }
+  .scorehead { flex: 1; }
+  .scorehead strong { font-size: 23px; }
+  .status-row { flex: 1; margin: 0; }
+}
+@media (max-height: 440px) and (max-width: 480px) {
+  .controls { display: block; }
+  .status-row { margin-top: 3px; }
+}
+</style>
+</head>
+<body>
+<div class="vault-backdrop" aria-hidden="true">
+  <div class="vault-room"></div>
+  <div class="vault-door"></div>
+</div>
+<div class="app">
+  <header>
+    <div class="brand"><i aria-hidden="true"></i><h1>Ore Vault</h1></div>
+    <div class="actions">
+      <button class="secondary" type="button" data-dialog="rules" aria-haspopup="dialog">Menu</button>
+      <button class="secondary" type="button" data-dialog="samples">Samples</button>
+    </div>
+  </header>
+  <main class="game" aria-label="Game tray">
+    <div class="shell"><div id="tray" role="img" aria-label="Ore tray"></div></div>
+  </main>
+  <footer class="controls panel">
+    <div class="scorehead">
+      <div><div class="tiny">Demo credits</div><strong id="balance">1,000</strong></div>
+      <div><label class="tiny" for="bet">Bet</label><select id="bet" disabled></select></div>
+      <div><div class="tiny">Last win</div><strong id="total">—</strong></div>
+      <button id="play" type="button" disabled>Spin</button>
+    </div>
+    <div class="status-row">
+      <p id="status" role="status">Preparing the tray…</p>
+      <div class="status-actions">
+        <button class="secondary" id="sound" type="button" aria-label="Sound effects" aria-pressed="true">Sound on</button>
+        <button class="secondary" id="quick" type="button" aria-label="Quick spins" aria-pressed="false">Quick spins</button>
+        <button class="secondary" id="inspect-open" type="button" data-dialog="breakdown" disabled>Breakdown</button>
+      </div>
+    </div>
+  </footer>
+</div>
+<dialog id="rules" aria-labelledby="rules-title">
+  <div class="dialog-head"><h2 id="rules-title">Game info</h2><form method="dialog"><button class="secondary">Close</button></form></div>
+  <p id="scenario" class="tiny">Regular spin</p>
+  <p>Five or more matching symbols that touch side-to-side pay anywhere on the board. Each complete cluster pays once. Corners alone don’t connect.</p>
+  <p id="vault-rules"></p>
+  <p id="paytable-bet"></p>
+  <table aria-label="Cluster awards in virtual credits">
+    <thead><tr><th>Symbol</th><th>Chance</th><th>First 5</th><th>Each extra</th></tr></thead>
+    <tbody id="paytable"></tbody>
+  </table>
+</dialog>
+<dialog id="samples" aria-labelledby="samples-title">
+  <div class="dialog-head"><h2 id="samples-title">Replay samples</h2><form method="dialog"><button class="secondary">Close</button></form></div>
+  <p>Practice with fixed grids and example payouts.</p>
+  <div class="choices" id="choices"></div>
+</dialog>
+<dialog id="breakdown" aria-labelledby="breakdown-title">
+  <div class="dialog-head"><h2 id="breakdown-title">Payout breakdown</h2><form method="dialog"><button class="secondary">Close</button></form></div>
+  <div id="inspect"></div>
+</dialog>
+<!-- CLIENT -->
+</body>
+</html>
